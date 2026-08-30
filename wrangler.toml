@@ -1,0 +1,22 @@
+name = "booth"
+main = "src/worker.ts"
+compatibility_date = "2024-09-25"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "./public"
+run_worker_first = ["/manifest.webmanifest", "/brand/*", "/images/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "booth-db"
+database_id = "placeholder"
+
+[vars]
+ADMIN_PASSWORD = "change-me-immediately"
+SESSION_SECRET = "change-me-long-random-string"
+SITE_NAME = "My Booth"
+COMMISSION_PERCENT = "10"
+
+[triggers]
+crons = ["*/15 * * * *"]
