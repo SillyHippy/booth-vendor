@@ -19,7 +19,8 @@ export interface Item {
   price_cents: number
   cost_cents: number | null
   in_booth: boolean
-  /** Physical booth number when on the floor. Null in warehouse. */
+  booth_id: string | null
+  /** Resolved display code (from booth config), not persisted. */
   booth_code?: string | null
   seller: string | null
   status: ItemStatus
@@ -45,7 +46,7 @@ export interface ItemInput {
   price_cents: number
   cost_cents?: number | null
   in_booth?: boolean
-  booth_code?: string | null
+  booth_id?: string | null
   seller?: string | null
   status?: ItemStatus
   image_key?: string | null
@@ -59,6 +60,7 @@ export interface ItemFilters {
   status?: ItemStatus | 'all'
   q?: string
   in_booth?: boolean | null
+  booth_id?: string | null
   seller?: string | null
   item_type?: string | null
   min_stars?: number | null
@@ -68,10 +70,47 @@ export interface ItemFilters {
   offset?: number
 }
 
+export interface BoothCount {
+  id: string
+  name: string
+  count: number
+}
+
 export interface Counts {
   in_stock: number
   in_booth: number
   sold: number
   needs_photo: number
   all: number
+  by_booth?: BoothCount[]
+}
+
+/** Free-form cash payout to a kid/consignor (not item-checkbox settlement). */
+export interface SellerPayment {
+  id: string
+  seller: string
+  amount_cents: number
+  paid_at: number
+  /** YYYY-MM of the sales period this payment settles. Empty = unscoped. */
+  applies_to_month: string
+  method: string | null
+  note: string | null
+  /** JSON string array of item ids auto-stamped when this payment cleared the balance. */
+  item_ids: string | null
+  nonce: string | null
+  voided_at: number | null
+  created_at: number
+}
+
+export interface BoothExpense {
+  id: string
+  /** YYYY-MM-DD the item was bought / hours were worked. */
+  spent_on: string
+  description: string
+  amount_cents: number
+  /** Hours worked (display-only tracking, never money math). 0 for pure $ expenses. */
+  hours: number
+  person: string
+  created_at: number
+  miles: number
 }

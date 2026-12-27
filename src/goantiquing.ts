@@ -97,11 +97,13 @@ export function isNewSince(date: string | undefined, watermark: string | null): 
   return a > b
 }
 
-export async function fetchGaSalesFromWorker(env: { GA_SHOP?: string; GA_DEALER_ID?: string; GA_PASSWORD?: string }): Promise<GaSale[]> {
-  const shop = String(env.GA_SHOP || '').trim()
-  const dealerId = String(env.GA_DEALER_ID || '').trim()
-  const password = String(env.GA_PASSWORD || '').trim()
-  if (!shop || !dealerId || !password) return []
+export async function fetchGaSales(booth: {
+  gaShop: string
+  gaDealerId: string
+  password: string
+}): Promise<GaSale[]> {
+  const {gaShop:shop,gaDealerId:dealerId,password}=booth
+  if (!shop.trim() || !dealerId.trim() || !password) return []
 
   const payload = `ShopName=${encodeURIComponent(shop)}&ShopName2=&DealerID=${encodeURIComponent(dealerId)}&Password=${encodeURIComponent(password)}&LoginButton=Login`
 

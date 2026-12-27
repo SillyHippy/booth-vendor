@@ -1,4 +1,3 @@
--- Cloudflare D1 schema for booth (with image BLOB storage in same DB)
 
 CREATE TABLE IF NOT EXISTS items (
   id               TEXT PRIMARY KEY,
@@ -11,6 +10,7 @@ CREATE TABLE IF NOT EXISTS items (
   price_cents      INTEGER NOT NULL,
   cost_cents       INTEGER,
   in_booth         INTEGER NOT NULL DEFAULT 0,
+  booth_id         TEXT,
   seller           TEXT,
   status           TEXT NOT NULL DEFAULT 'in_stock',
   image_key        TEXT,
@@ -18,11 +18,14 @@ CREATE TABLE IF NOT EXISTS items (
   updated_at       INTEGER NOT NULL,
   sold_at          INTEGER,
   stripe_paid      INTEGER NOT NULL DEFAULT 0,
+  paid_at          INTEGER,
   notes            TEXT
 );
 
 CREATE INDEX IF NOT EXISTS idx_items_status ON items(status);
 CREATE INDEX IF NOT EXISTS idx_items_in_booth ON items(in_booth);
+CREATE INDEX IF NOT EXISTS idx_items_booth_id ON items(booth_id);
+-- Existing D1: ALTER TABLE items ADD COLUMN booth_id TEXT;
 CREATE INDEX IF NOT EXISTS idx_items_seller ON items(seller);
 CREATE INDEX IF NOT EXISTS idx_items_type ON items(item_type);
 CREATE INDEX IF NOT EXISTS idx_items_sku ON items(sku);
@@ -38,14 +41,34 @@ CREATE TABLE IF NOT EXISTS item_images (
 );
 CREATE INDEX IF NOT EXISTS idx_item_images_item ON item_images(item_id);
 
-CREATE TABLE IF NOT EXISTS image_blobs (
-  key   TEXT PRIMARY KEY,
-  mime  TEXT NOT NULL,
-  data  BLOB NOT NULL,
-  size  INTEGER NOT NULL
-);
-
 CREATE TABLE IF NOT EXISTS meta (
   key   TEXT PRIMARY KEY,
   value TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS seller_payments (
+  id                TEXT PRIMARY KEY,
+  seller            TEXT NOT NULL,
+  amount_cents      INTEGER NOT NULL,
+  paid_at           INTEGER NOT NULL,
+  applies_to_month  TEXT NOT NULL DEFAULT '',
+  method            TEXT,
+  note              TEXT,
+  item_ids          TEXT,
+  nonce             TEXT UNIQUE,
+  voided_at         INTEGER,
+  created_at        INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_seller_payments_seller_month ON seller_payments(seller, applies_to_month);
+
+CREATE TABLE IF NOT EXISTS booth_expenses (
+  id            TEXT PRIMARY KEY,
+  spent_on      TEXT NOT NULL,
+  description   TEXT NOT NULL,
+  amount_cents   INTEGER NOT NULL,
+  hours          REAL NOT NULL DEFAULT 0,
+  person         TEXT NOT NULL DEFAULT '',
+  miles REAL NOT NULL DEFAULT 0,
+      created_at     INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_booth_expenses_spent_on ON booth_expenses(spent_on);

@@ -1,6 +1,10 @@
-node_modules/
-.wrangler/
-dist/
-.dev.vars
-.env
+node_modules
+.wrangler
+.dev.vars*
+.env*
+*.db*
+*.sqlite*
+*.zip
 *.log
+worker-configuration.d.ts
+owner.local.jsonc

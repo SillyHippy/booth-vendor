@@ -1,23 +1,23 @@
 {
-  "name": "booth",
-  "version": "1.0.0",
-  "private": true,
+  "name": "booth-vendor",
+  "private": false,
+  "license": "MIT",
   "type": "module",
   "scripts": {
-    "dev": "bun run --watch src/server.ts",
-    "start": "bun run src/server.ts",
-    "db:init": "bun run scripts/init-db.ts",
-    "import:dry": "bun run scripts/import-xlsx.ts --dry-run",
-    "import:commit": "bun run scripts/import-xlsx.ts --commit"
+    "test": "bun test",
+    "dev": "wrangler dev --local",
+    "check": "wrangler types && tsc --noEmit && wrangler deploy --dry-run",
+    "init:local": "wrangler d1 execute DB --local --file schema-d1.sql"
   },
   "dependencies": {
-    "fflate": "^0.8.3",
-    "hono": "^4.7.2",
-    "nanoid": "^5.1.0",
-    "pdf-lib": "^1.17.1"
+    "fflate": "0.8.3",
+    "hono": "4.12.32",
+    "nanoid": "5.1.16",
+    "pdf-lib": "1.17.1"
   },
   "devDependencies": {
-    "@types/bun": "latest",
-    "typescript": "^5.7.3"
+    "typescript": "5.9.3",
+    "wrangler": "4.90.0",
+    "@types/node": "22.15.30"
   }
 }
