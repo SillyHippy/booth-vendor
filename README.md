@@ -13,10 +13,11 @@ A fast, mobile-first inventory, photo-cropping, label-printing, and optional sto
 3. [Cloudflare Free Tier Breakdown ($0/month)](#cloudflare-free-tier-breakdown-0month)
 4. [Step-by-Step Cloudflare Free Tier Deployment](#step-by-step-cloudflare-free-tier-deployment)
 5. [First-Run Setup Checklist (`/admin/settings`)](#first-run-setup-checklist-adminsettings)
-6. [Optional: Phone Web Push Sold Alerts (VAPID)](#optional-phone-web-push-sold-alerts-vapid)
-7. [Tuning Compression & Storage Defaults](#tuning-compression--storage-defaults)
-8. [Local Development & Testing](#local-development--testing)
-9. [License](#license)
+6. [Custom Domain & Private Admin Options (Optional)](#custom-domain--private-admin-options-optional)
+7. [Optional: Phone Web Push Sold Alerts (VAPID)](#optional-phone-web-push-sold-alerts-vapid)
+8. [Tuning Compression & Storage Defaults](#tuning-compression--storage-defaults)
+9. [Local Development & Testing](#local-development--testing)
+10. [License](#license)
 
 ---
 
@@ -175,6 +176,23 @@ Open `https://<your-worker-name>.<your-subdomain>.workers.dev/admin/login` on yo
    - **Android (Chrome):** Menu `⋮` → **Add to Home screen** / **Install app**
    - **iPhone (Safari):** Share button → **Add to Home Screen**
    - Login stays active for **30 days** (`cookieMaxAgeDays: 30` in `src/config.ts`).
+
+---
+
+## Custom Domain & Private Admin Options (Optional)
+
+Everything works at **$0/month** on your free `*.workers.dev` URL, where `/admin` is always password-protected (`ADMIN_PASSWORD` + 30-day `HttpOnly` HMAC-signed cookie) and the public storefront (`/`) stays **closed by default** until you explicitly turn it on in Settings.
+
+If you decide to pay for your own domain (~$10–$12/year via Cloudflare Registrar or any registrar pointed at Cloudflare DNS), you have two clean ways to set up your admin access:
+
+1. **Private `/admin` page on your main domain (simplest):**
+   - In Cloudflare Dashboard → **Workers & Pages → `<your-worker>` → Settings → Domains & Routes → Add Custom Domain**, attach e.g. `mybooth.com` or `shop.mybooth.com`.
+   - Shoppers (if you enable the storefront) visit `https://mybooth.com`.
+   - Your password-protected owner dashboard lives privately at `https://mybooth.com/admin` (not linked from the storefront header, gated by `ADMIN_PASSWORD`).
+2. **Dedicated admin subdomain (e.g. `admin.mybooth.com`):**
+   - Attach a separate subdomain such as `admin.mybooth.com` (or `booth.mybooth.com`) as a Custom Domain on the Worker — useful if you already run a separate main website on `mybooth.com` or want a clean private URL just for managing inventory.
+   - Keep **Public gallery** unchecked in `/admin/settings` so visiting the root URL only shows a closed-storefront stub and a sign-in link, or add a free **Cloudflare Redirect Rule** forwarding `https://admin.mybooth.com/` → `https://admin.mybooth.com/admin`.
+   - **Optional extra lock ($0/month):** Because the domain is on Cloudflare, you can also wrap `/admin*` or `admin.mybooth.com` in **Cloudflare Access (Zero Trust Free — up to 50 users)** for an extra email one-time-code gate on top of the app's built-in password login.
 
 ---
 
